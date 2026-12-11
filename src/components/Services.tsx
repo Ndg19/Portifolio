@@ -1,89 +1,84 @@
-import { Code, Columns, Laptop, Layout, PenTool, Smartphone } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { Layers, Brain, Gauge, LayoutDashboard, Rocket, Smartphone, type LucideIcon } from "lucide-react";
+import { motion } from "framer-motion";
+import SectionHeader from "./SectionHeader";
+import { services, process } from "../data/profile";
 
-const Services = () => {
-  const services = [
-    {
-      icon: <Layout className="w-12 h-12 text-yellow-500 mb-6 group-hover:scale-110 transition-transform" />,
-      title: "Web Design",
-      description: "Creating visually appealing and user-friendly website designs that align with your brand."
-    },
-    {
-      icon: <Code className="w-12 h-12 text-yellow-500 mb-6 group-hover:scale-110 transition-transform" />,
-      title: "Web Development",
-      description: "Building responsive, high-performance websites and web applications using modern technologies."
-    },
-    {
-      icon: <Smartphone className="w-12 h-12 text-yellow-500 mb-6 group-hover:scale-110 transition-transform" />,
-      title: "App Development",
-      description: "Developing mobile applications for iOS and Android platforms with exceptional user experiences."
-    },
-    {
-      icon: <PenTool className="w-12 h-12 text-yellow-500 mb-6 group-hover:scale-110 transition-transform" />,
-      title: "Branding",
-      description: "Crafting cohesive brand identities including logos, color schemes, and visual assets."
-    },
-    {
-      icon: <Columns className="w-12 h-12 text-yellow-500 mb-6 group-hover:scale-110 transition-transform" />,
-      title: "UI/UX Design",
-      description: "Designing intuitive user interfaces and interactions that enhance user satisfaction."
-    },
-    {
-      icon: <Laptop className="w-12 h-12 text-yellow-500 mb-6 group-hover:scale-110 transition-transform" />,
-      title: "Digital Strategy",
-      description: "Capturing high-quality insights to showcase your products and brand in the best light."
-    }
-  ];
+const icons: Record<string, LucideIcon> = { Layers, Brain, Gauge, LayoutDashboard, Rocket, Smartphone };
+const tints = ["from-violet/30", "from-primary/25", "from-coral/25", "from-sky-500/20", "from-emerald-500/20", "from-primary/20"];
 
-  return (
-    <section id="services" className="py-24 bg-obsidian border-t border-white/5 relative overflow-hidden">
-      <div className="container mx-auto px-6 md:px-20 relative z-10">
-        <div className="flex flex-col items-center mb-16 text-center">
-          <motion.span
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            className="text-yellow-500 font-bold tracking-[0.3em] uppercase text-xs mb-4"
-          >
-            My Expert Area
-          </motion.span>
-          <h2 className="text-5xl md:text-7xl font-black text-white uppercase tracking-tighter mb-6">
-            Services <span className="text-gray-700">Offered</span>
-          </h2>
-          <motion.div
-            initial={{ width: 0 }}
-            whileInView={{ width: "100px" }}
-            className="h-1 bg-yellow-500 rounded-full"
-          />
-        </div>
+const Services = () => (
+  <section id="services" className="section">
+    <div className="wrap">
+      <SectionHeader
+        eyebrow="Services"
+        title={
+          <>
+            What I can <span className="text-gradient">do for you.</span>
+          </>
+        }
+      />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {services.map((service, index) => (
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+        {services.map((s, i) => {
+          const Icon = icons[s.icon] ?? Layers;
+          const big = i === 0;
+          return (
             <motion.div
-              key={index}
-              initial={{ opacity: 0, y: 20 }}
+              key={s.title}
+              initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.1, duration: 0.5 }}
-              viewport={{ once: true }}
-              className="group bg-white/5 backdrop-blur-md p-10 rounded-3xl border border-white/5 hover:border-yellow-500/30 transition-all duration-500 hover:bg-white/10"
+              viewport={{ once: true, margin: "-40px" }}
+              transition={{ delay: i * 0.06, duration: 0.5 }}
+              onMouseMove={(e) => {
+                const r = e.currentTarget.getBoundingClientRect();
+                e.currentTarget.style.setProperty("--x", `${e.clientX - r.left}px`);
+                e.currentTarget.style.setProperty("--y", `${e.clientY - r.top}px`);
+              }}
+              className={`card card-glow spotlight group p-7 sm:p-8 overflow-hidden ${big ? "ring-1 ring-primary/30" : ""}`}
             >
-              <div className="flex justify-center md:justify-start">
-                <div className="p-4 bg-gray-950 rounded-2xl mb-2 shadow-inner group-hover:bg-yellow-500/10 transition-colors">
-                  {service.icon}
+              <div className={`absolute -top-20 -right-20 w-56 h-56 rounded-full bg-gradient-to-br ${tints[i]} to-transparent blur-2xl opacity-70`} />
+              <div className="relative">
+                <div className="w-12 h-12 rounded-2xl bg-white/[0.06] border border-white/10 grid place-items-center text-white mb-6 group-hover:scale-110 transition-transform">
+                  <Icon size={22} />
                 </div>
+                <h3 className="font-bold text-white mb-3 text-xl">{s.title}</h3>
+                <p className="text-zinc-400 leading-relaxed">{s.description}</p>
+                {big && (
+                  <div className="mt-5 flex flex-wrap gap-2">
+                    {["Benchmarks", "RLHF", "SFT", "Rubrics"].map((t) => (
+                      <span key={t} className="chip">
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
-              <h3 className="text-2xl font-black mb-4 text-white uppercase tracking-tight group-hover:text-yellow-500 transition-colors">
-                {service.title}
-              </h3>
-              <p className="text-gray-400 font-light leading-relaxed mb-4">
-                {service.description}
-              </p>
-              <div className="h-0.5 w-0 bg-yellow-500 group-hover:w-full transition-all duration-500" />
+            </motion.div>
+          );
+        })}
+      </div>
+
+      <div className="mt-20 sm:mt-24">
+        <h3 className="text-2xl sm:text-3xl font-bold text-white mb-8 sm:mb-10">How a project with me runs</h3>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          {process.map((p, i) => (
+            <motion.div
+              key={p.step}
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: i * 0.08 }}
+              className="card p-7"
+            >
+              <span className="font-display text-5xl font-bold text-gradient">{p.step}</span>
+              <h4 className="text-lg font-semibold text-white mt-4 mb-2">{p.title}</h4>
+              <p className="text-zinc-400 text-sm leading-relaxed">{p.text}</p>
             </motion.div>
           ))}
         </div>
       </div>
-    </section>
-  );
-};
+    </div>
+  </section>
+);
 
 export default Services;

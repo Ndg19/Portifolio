@@ -2,11 +2,160 @@
 @tailwind components;
 @tailwind utilities;
 
-@layer base {
+/* ---------- Theme tokens (RGB triplets) ---------- */
+:root,
+.dark,
+.force-dark {
+  --fg: 255 255 255;
+  --fg-inv: 10 10 12;
+  --ink: 7 8 13;
+  --surface: 12 13 19;
+  --elevated: 18 19 27;
+  --z200: 228 228 231;
+  --z300: 212 212 216;
+  --z400: 161 161 170;
+  --z500: 113 113 122;
+  --z600: 82 82 91;
+  --z700: 63 63 70;
+  --grid: 255 255 255;
+  --glow: 0.14;
+}
 
-    html,
-    body {
-        @apply bg-obsidian text-gray-100 antialiased;
-        background-color: theme('colors.obsidian') !important;
-    }
+:root.light {
+  --fg: 12 12 16;
+  --fg-inv: 255 255 255;
+  --ink: 250 249 246;
+  --surface: 255 255 255;
+  --elevated: 255 255 255;
+  --z200: 39 39 42;
+  --z300: 52 52 58;
+  --z400: 82 82 91;
+  --z500: 113 113 122;
+  --z600: 161 161 170;
+  --z700: 212 212 216;
+  --grid: 0 0 0;
+  --glow: 0.22;
+}
+
+/* Project covers always render as dark "screens", whatever the theme */
+.force-dark {
+  color: rgb(var(--fg));
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  html,
+  body {
+    @apply bg-ink text-zinc-200 antialiased font-sans;
+    transition: background-color 0.4s ease, color 0.4s ease;
+  }
+  ::selection {
+    background: #f5b21b;
+    color: #0a0a0a;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-primary;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+}
+
+@layer components {
+  .section {
+    @apply relative py-12 sm:py-14 lg:py-16;
+  }
+  .wrap {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12;
+  }
+  .card {
+    @apply relative rounded-3xl border border-white/[0.08] bg-white/[0.03] backdrop-blur-sm;
+  }
+  :root.light .card {
+    @apply bg-surface/80 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_30px_-12px_rgba(0,0,0,0.08)];
+  }
+  .card-glow::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(135deg, rgba(245, 178, 27, 0.8), rgba(255, 107, 74, 0.5), rgba(139, 92, 246, 0.8));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 0.4s;
+    pointer-events: none;
+  }
+  .card-glow:hover::before {
+    opacity: 1;
+  }
+  .spotlight::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+    background: radial-gradient(420px circle at var(--x, 50%) var(--y, 50%), rgba(245, 178, 27, 0.1), transparent 45%);
+  }
+  .spotlight:hover::after {
+    opacity: 1;
+  }
+  .chip {
+    @apply inline-flex items-center font-mono text-[11px] px-2.5 py-1 rounded-full bg-white/[0.05] border border-white/[0.08] text-zinc-300;
+  }
+  .eyebrow {
+    @apply inline-flex items-center gap-2 px-3 py-1 rounded-full border border-white/10 bg-white/[0.03] text-[11px] font-mono uppercase tracking-[0.2em] text-zinc-400;
+  }
+  .btn-primary {
+    @apply relative inline-flex items-center justify-center gap-2 rounded-full px-6 sm:px-7 py-3.5 font-semibold text-onaccent
+      bg-gradient-to-r from-primary via-[#FF9A3C] to-coral shadow-[0_10px_40px_-12px_rgba(245,178,27,0.7)]
+      transition-all duration-300 hover:shadow-[0_14px_50px_-8px_rgba(255,107,74,0.7)] hover:-translate-y-0.5;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 sm:px-7 py-3.5 font-semibold text-white
+      border border-white/15 bg-white/[0.03] backdrop-blur transition-all duration-300 hover:border-white/40 hover:bg-white/[0.07];
+  }
+  .icon-btn {
+    @apply grid place-items-center w-10 h-10 rounded-full border border-white/10 text-zinc-400 hover:text-white hover:border-white/30 transition-colors;
+  }
+}
+
+@layer utilities {
+  .text-gradient {
+    @apply bg-gradient-to-r from-primary via-[#FF8A3D] to-violet bg-clip-text text-transparent;
+  }
+  :root.light .text-gradient {
+    @apply from-[#D4880A] via-[#F0532F] to-[#7C3AED];
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-marquee,
+  .animate-aurora,
+  .animate-float {
+    animation: none !important;
+  }
 }

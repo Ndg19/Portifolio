@@ -1,149 +1,110 @@
 import { useState } from "react";
-import { Mail, Send } from "lucide-react";
+import { Send, Copy, Check, Linkedin, Github, ArrowUpRight } from "lucide-react";
+import { motion } from "framer-motion";
+import { profile } from "../data/profile";
 
 const Contact = () => {
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    subject: "",
-    message: "",
-  });
+  const [form, setForm] = useState({ name: "", email: "", type: "", message: "" });
+  const [copied, setCopied] = useState(false);
 
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-  };
+  const onChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
+    setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const mailtoLink = `mailto:kingniguse81@gmail.com?subject=${encodeURIComponent(
-      formData.subject
-    )}&body=${encodeURIComponent(
-      `Name: ${formData.name}\nEmail: ${formData.email}\n\n${formData.message}`
-    )}`;
-    window.location.href = mailtoLink;
-    setFormData({ name: "", email: "", subject: "", message: "" });
+    const body = `Name: ${form.name}\nEmail: ${form.email}\nProject type: ${form.type || "Not specified"}\n\n${form.message}`;
+    window.location.href = `mailto:${profile.email}?subject=${encodeURIComponent(`Project inquiry from ${form.name}`)}&body=${encodeURIComponent(body)}`;
   };
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(profile.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      /* clipboard unavailable */
+    }
+  };
+
+  const input =
+    "w-full bg-white/[0.04] text-white border border-white/10 rounded-2xl px-4 py-3.5 text-base focus:outline-none focus:border-primary/70 focus:bg-white/[0.06] transition-colors placeholder:text-zinc-500";
 
   return (
-    <section id="contact" className="py-24 bg-obsidian border-t border-white/5">
-      <div className="container mx-auto px-6 md:px-20">
-        {/* Header */}
-        <div className="flex flex-col items-center mb-16 text-center">
-          <span className="text-yellow-500 font-medium tracking-widest uppercase text-sm mb-3">
-            Contact
-          </span>
-          <h2 className="text-4xl md:text-5xl font-bold text-white mb-4">
-            Get In Touch
-          </h2>
-          <div className="w-20 h-1 bg-yellow-500 rounded-full mb-6"></div>
-          <p className="text-gray-300 max-w-3xl">
-            I'd love to hear from you! Contact me for inquiries, collaborations,
-            or to discuss your web development needs.
-          </p>
-        </div>
+    <section id="contact" className="section">
+      <div className="wrap">
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.7 }}
+          className="relative rounded-[2rem] sm:rounded-[2.5rem] p-[1.5px] bg-gradient-to-br from-primary/70 via-coral/50 to-violet/70"
+        >
+          <div className="relative rounded-[1.95rem] sm:rounded-[2.45rem] bg-surface overflow-hidden p-6 sm:p-10 lg:p-14">
+            <div className="absolute -top-40 -right-40 w-[500px] h-[500px] rounded-full bg-violet/20 blur-[120px] pointer-events-none" />
+            <div className="absolute -bottom-40 -left-40 w-[500px] h-[500px] rounded-full bg-primary/15 blur-[120px] pointer-events-none" />
 
-        <div className="max-w-2xl mx-auto">
-          <div className="bg-gray-900 p-10 rounded-2xl shadow-lg border border-gray-700">
-            <h3 className="text-2xl font-bold text-white mb-8 text-center">
-              Send Me a Message
-            </h3>
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {/* Name */}
-                <div>
-                  <label htmlFor="name" className="block text-gray-400 mb-2">
-                    Your Name
-                  </label>
-                  <div className="flex items-center bg-gray-800 border border-gray-700 rounded-lg focus-within:border-yellow-500 transition-colors">
-                    <span className="px-3 text-yellow-500">
-                      <Mail size={18} />
-                    </span>
-                    <input
-                      type="text"
-                      id="name"
-                      name="name"
-                      value={formData.name}
-                      onChange={handleChange}
-                      required
-                      className="w-full bg-gray-800 text-white px-3 py-3 rounded-r-lg focus:outline-none"
-                      placeholder="Write your name"
-                    />
-                  </div>
-                </div>
-
-                {/* Email */}
-                <div>
-                  <label htmlFor="email" className="block text-gray-400 mb-2">
-                    Your Email
-                  </label>
-                  <div className="flex items-center bg-gray-800 border border-gray-700 rounded-lg focus-within:border-yellow-500 transition-colors">
-                    <span className="px-3 text-yellow-500">
-                      <Mail size={18} />
-                    </span>
-                    <input
-                      type="email"
-                      id="email"
-                      name="email"
-                      value={formData.email}
-                      onChange={handleChange}
-                      required
-                      className="w-full bg-gray-800 text-white px-3 py-3 rounded-r-lg focus:outline-none"
-                      placeholder="Write your email"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* Subject */}
+            <div className="relative grid lg:grid-cols-2 gap-10 lg:gap-14">
               <div>
-                <label htmlFor="subject" className="block text-gray-400 mb-2">
-                  Subject
-                </label>
-                <input
-                  type="text"
-                  id="subject"
-                  name="subject"
-                  value={formData.subject}
-                  onChange={handleChange}
-                  required
-                  className="w-full bg-gray-800 text-white border border-gray-700 rounded-lg px-4 py-3 focus:outline-none focus:border-yellow-500 transition-colors"
-                  placeholder="Project Inquiry"
-                />
-              </div>
+                <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-emerald-500/25 bg-emerald-500/[0.08] text-emerald-600 dark:text-emerald-300 text-xs">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> {profile.availability}
+                </span>
+                <h2 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white tracking-tight leading-[1.05] mt-6">
+                  Got a project?
+                  <br />
+                  <span className="text-gradient">Let's build it.</span>
+                </h2>
+                <p className="text-zinc-400 text-base sm:text-lg leading-relaxed mt-6 max-w-md">
+                  A product, an internal tool or an AI evaluation queue: tell me what you need. I reply within 24 hours.
+                </p>
 
-              {/* Message */}
-              <div>
-                <label htmlFor="message" className="block text-gray-400 mb-2">
-                  Your Message
-                </label>
-                <textarea
-                  id="message"
-                  name="message"
-                  value={formData.message}
-                  onChange={handleChange}
-                  required
-                  rows={6}
-                  className="w-full bg-gray-800 text-white border border-gray-700 rounded-lg px-4 py-3 focus:outline-none focus:border-yellow-500 transition-colors"
-                  placeholder="I'd like to discuss a potential project..."
-                ></textarea>
-              </div>
-
-              {/* Submit Button */}
-              <div className="text-center">
-                <button
-                  type="submit"
-                  className="bg-yellow-500 hover:bg-yellow-600 text-gray-900 font-medium px-8 py-3 rounded-full transition-all inline-flex items-center space-x-2"
-                >
-                  <span>Send Message</span>
-                  <Send size={18} />
+                <button onClick={copyEmail} className="group mt-9 flex items-center gap-4 text-left max-w-full" aria-label="Copy email address">
+                  <span className="grid place-items-center w-12 h-12 shrink-0 rounded-2xl bg-white/[0.06] border border-white/10 text-white group-hover:bg-white group-hover:text-black transition-colors">
+                    {copied ? <Check size={18} /> : <Copy size={18} />}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-xs text-zinc-500">{copied ? "Copied!" : "Click to copy"}</span>
+                    <span className="block text-white text-base sm:text-xl font-medium truncate">{profile.email}</span>
+                  </span>
                 </button>
+
+                <div className="flex flex-wrap gap-3 mt-8">
+                  {[
+                    { href: profile.socials.linkedin, label: "LinkedIn", icon: Linkedin },
+                    { href: profile.socials.github, label: "GitHub", icon: Github },
+                  ].map((s) => (
+                    <a
+                      key={s.label}
+                      href={s.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-white/10 text-zinc-300 hover:text-white hover:border-white/30 transition-colors text-sm"
+                    >
+                      <s.icon size={16} /> {s.label} <ArrowUpRight size={14} />
+                    </a>
+                  ))}
+                </div>
               </div>
-            </form>
+
+              <form onSubmit={onSubmit} className="space-y-3 sm:space-y-4">
+                <div className="grid sm:grid-cols-2 gap-3 sm:gap-4">
+                  <input aria-label="Name" name="name" value={form.name} onChange={onChange} required className={input} placeholder="Your name" autoComplete="name" />
+                  <input aria-label="Email" type="email" name="email" value={form.email} onChange={onChange} required className={input} placeholder="you@company.com" autoComplete="email" />
+                </div>
+                <select aria-label="Project type" name="type" value={form.type} onChange={onChange} className={`${input} appearance-none`}>
+                  <option value="" className="bg-surface">Project type (optional)</option>
+                  <option className="bg-surface">AI training or evaluation</option>
+                  <option className="bg-surface">Web app or MVP</option>
+                  <option className="bg-surface">Dashboard or internal tool</option>
+                  <option className="bg-surface">Ongoing contract</option>
+                </select>
+                <textarea aria-label="Message" name="message" value={form.message} onChange={onChange} required rows={6} className={input} placeholder="Tell me about your project" />
+                <button type="submit" className="btn-primary w-full">
+                  Send message <Send size={16} />
+                </button>
+              </form>
+            </div>
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

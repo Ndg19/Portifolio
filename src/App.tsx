@@ -1,61 +1,60 @@
-import { useState, useEffect } from 'react';
-import Navbar from './components/Navbar';
-import Hero from './components/Hero';
-import About from './components/About';
-import Resume from './components/Resume';
-import Services from './components/Services';
-import Skills from './components/Skills';
-import Projects from './components/Projects';
-import Contact from './components/Contact';
-import Footer from './components/Footer';
-import CustomCursor from './components/CustomCursor';
-import ScrollProgress from './components/ScrollProgress';
-import BackToTop from './components/BackToTop';
-import NoiseOverlay from './components/NoiseOverlay';
-
+import { useState, useEffect } from "react";
+import { MotionConfig } from "framer-motion";
+import Navbar from "./components/Navbar";
+import Hero from "./components/Hero";
+import About from "./components/About";
+import AITraining from "./components/AITraining";
+import Experience from "./components/Experience";
+import Projects from "./components/Projects";
+import Services from "./components/Services";
+import Skills from "./components/Skills";
+import Contact from "./components/Contact";
+import Footer from "./components/Footer";
+import ScrollProgress from "./components/ScrollProgress";
+import Background from "./components/Background";
+import QuickView from "./components/QuickView";
 
 function App() {
-  const [activeSection, setActiveSection] = useState('home');
+  const [activeSection, setActiveSection] = useState("home");
 
+  // Highlight the nav item for the section currently in view.
   useEffect(() => {
-    const handleScroll = () => {
-      const sections = document.querySelectorAll('section[id]');
-
-      sections.forEach(section => {
-        const htmlSection = section as HTMLElement;
-        const sectionTop = htmlSection.offsetTop - 100;
-        const sectionHeight = htmlSection.offsetHeight;
-        const sectionId = htmlSection.getAttribute('id') || '';
-
-        if (window.scrollY >= sectionTop && window.scrollY < sectionTop + sectionHeight) {
-          setActiveSection(sectionId);
-        }
-      });
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    const observer = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setActiveSection(e.target.id)),
+      { rootMargin: "-45% 0px -50% 0px" }
+    );
+    document.querySelectorAll("section[id]").forEach((s) => observer.observe(s));
+    return () => observer.disconnect();
   }, []);
 
   return (
-    <div className="bg-obsidian text-gray-100 min-h-screen transition-colors duration-500 overflow-x-hidden selection:bg-primary selection:text-black">
-      <CustomCursor />
-      <ScrollProgress />
-      <NoiseOverlay />
-      <div className="fixed inset-0 bg-grid-pattern pointer-events-none opacity-40 z-0" />
-      <Navbar activeSection={activeSection} />
-      <main>
-        <Hero />
-        <About />
-        <Resume />
-        <Services />
-        <Skills />
-        <Projects />
-        <Contact />
-      </main>
-      <Footer />
-      <BackToTop />
-    </div>
+    <MotionConfig reducedMotion="user">
+      <div className="relative min-h-screen overflow-x-clip">
+        <a
+          href="#about"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100001] focus:bg-primary focus:text-onaccent focus:px-4 focus:py-2 focus:rounded"
+        >
+          Skip to content
+        </a>
+        <Background />
+        <ScrollProgress />
+        <Navbar activeSection={activeSection} />
+        <main className="relative z-10">
+          <Hero />
+          <About />
+          <AITraining />
+          <Experience />
+          <Projects />
+          <Services />
+          <Skills />
+          <Contact />
+        </main>
+        <div className="relative z-10">
+          <Footer />
+        </div>
+        <QuickView />
+      </div>
+    </MotionConfig>
   );
 }
 
